@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!--
+      Dark counterpart to values/themes.xml. Without this the platform window stays light in dark
+      mode, which shows as a white flash before Compose draws its first frame.
+
+      android:Theme.Material.DayNight would collapse both into one file, but it needs API 29 and
+      minSdk here is 24.
+    -->
+    <style name="Theme.MedInfo" parent="android:Theme.Material.NoActionBar" />
+</resources>

@@ -1,3 +1,53 @@
 <resources>
     <string name="app_name">MedInfo</string>
+    <string name="app_tagline">Medicine Information &amp; Safety Guide</string>
+    <string name="logo_content_description">MedInfo logo</string>
+
+    <!-- Search -->
+    <string name="search_hint">Enter medicine name (e.g., Aspirin)</string>
+    <string name="search_button">Search Medicine</string>
+    <string name="search_button_loading">Searching…</string>
+    <string name="search_clear">Clear search</string>
+
+    <!-- States -->
+    <string name="state_idle_title">Search for a medicine</string>
+    <string name="state_idle_body">Look up reported side effects and safety information from the FDA adverse event database.</string>
+    <string name="state_empty_title">No results for \"%1$s\"</string>
+    <string name="state_empty_body">Try a brand name (Tylenol, Advil), a generic name (Acetaminophen, Ibuprofen), or check the spelling.</string>
+    <string name="state_error_dismiss">Dismiss</string>
+    <string name="state_error_retry">Retry</string>
+
+    <!-- Errors -->
+    <string name="error_network">Network error. Check your internet connection and try again.</string>
+    <string name="error_not_found">No data found for that medicine. Try a different name.</string>
+    <string name="error_rate_limited">Too many requests. Wait a moment and try again.</string>
+    <string name="error_server">The FDA service returned an error (%1$d). Try again shortly.</string>
+    <string name="error_unexpected">Something went wrong: %1$s</string>
+    <string name="error_unexpected_generic">Something went wrong. Please try again.</string>
+
+    <!-- Drug card -->
+    <string name="label_generic">Generic: %1$s</string>
+    <string name="label_manufacturer">Manufacturer: %1$s</string>
+    <string name="section_purpose">Reported Use</string>
+    <string name="section_warnings">Most Serious Reported Reactions</string>
+    <string name="section_dosage">Dosage Information</string>
+    <string name="section_reactions">All Reported Reactions</string>
+    <string name="purpose_unavailable">No reported indication in these reports.</string>
+    <string name="dosage_unavailable">Dosage not specified in these reports. Always consult your healthcare provider or pharmacist.</string>
+    <string name="route_label">Route: %1$s</string>
+    <plurals name="report_count">
+        <item quantity="one">Based on %1$d report</item>
+        <item quantity="other">Based on %1$d reports</item>
+    </plurals>
+    <plurals name="reaction_report_count">
+        <item quantity="one">%1$d report</item>
+        <item quantity="other">%1$d reports</item>
+    </plurals>
+    <string name="no_reactions">No reactions recorded in these reports.</string>
+
+    <!-- Detail -->
+    <string name="detail_back">Back</string>
+    <string name="detail_not_found">That medicine is no longer available. Try searching again.</string>
+    <string name="disclaimer_title">About this data</string>
+    <string name="disclaimer_fallback">These are voluntary adverse event reports submitted to the FDA. A reported reaction does not mean the drug caused it, and this app is not a substitute for medical advice.</string>
 </resources>
