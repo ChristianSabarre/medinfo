@@ -1,9 +1,13 @@
 name: Android CI
 
-# Builds a debug APK and runs the unit tests on every push.
+# Builds a debug APK, runs the unit tests, and publishes the APK to Appetize so it can be run in
+# a browser.
 #
 # This is the project's build environment: there is no local Android SDK, so compile errors show
 # up here rather than in an IDE. Download the APK from the "Artifacts" section of a run summary.
+#
+# The deploy job is optional and skips itself cleanly when APPETIZE_API_TOKEN is not configured.
+# See "Live demo" in README.md for setup.
 
 on:
   push:
@@ -79,5 +83,70 @@ jobs:
               echo "APK built successfully (${size}) — download it from **Artifacts** below."
             else
               echo "No APK produced. Check the build step output above for the compile error."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  deploy:
+    name: Deploy to Appetize
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # Pull requests from forks cannot read secrets, so there is nothing to deploy with.
+    if: github.event_name != 'pull_request'
+
+    steps:
+      # Secrets cannot be referenced from a job-level `if`, so the guard lives in a step. This
+      # keeps the workflow green for anyone who has not configured Appetize.
+      - name: Check for an Appetize token
+        id: guard
+        env:
+          APPETIZE_API_TOKEN: ${{ secrets.APPETIZE_API_TOKEN }}
+        run: |
+          if [ -n "$APPETIZE_API_TOKEN" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            {
+              echo "### Live demo skipped"
+              echo ""
+              echo "\`APPETIZE_API_TOKEN\` is not configured. See **Live demo** in README.md."
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Download the APK built above
+        if: steps.guard.outputs.ready == 'true'
+        uses: actions/download-artifact@v8
+        with:
+          name: medinfo-debug-apk
+
+      - name: Upload to Appetize
+        id: appetize
+        if: steps.guard.outputs.ready == 'true'
+        uses: appetizeio/github-action-appetize@v1.0.5
+        with:
+          apiToken: ${{ secrets.APPETIZE_API_TOKEN }}
+          appFile: app-debug.apk
+          platform: android
+          fileType: apk
+          # Set the APPETIZE_PUBLIC_KEY repository *variable* to keep one stable demo URL across
+          # deploys. Left empty, every run creates a brand new app with a brand new link.
+          publicKey: ${{ vars.APPETIZE_PUBLIC_KEY }}
+          note: "${{ github.ref_name }} @ ${{ github.sha }}"
+
+      - name: Publish the demo link
+        if: steps.guard.outputs.ready == 'true'
+        env:
+          PUBLIC_KEY: ${{ steps.appetize.outputs.publicKey }}
+          PINNED_KEY: ${{ vars.APPETIZE_PUBLIC_KEY }}
+        run: |
+          {
+            echo "### Live demo"
+            echo ""
+            echo "Run this build in a browser: https://appetize.io/app/${PUBLIC_KEY}"
+            echo ""
+            if [ -z "$PINNED_KEY" ]; then
+              echo "> This run created a **new** Appetize app. To keep this URL stable for future"
+              echo "> builds, add a repository variable \`APPETIZE_PUBLIC_KEY\` set to"
+              echo "> \`${PUBLIC_KEY}\` (Settings → Secrets and variables → Actions → Variables)."
             fi
           } >> "$GITHUB_STEP_SUMMARY"

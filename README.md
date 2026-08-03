@@ -18,6 +18,34 @@ Unit tests:
 ./gradlew test
 ```
 
+## Building without a local SDK
+
+[`.github/workflows/android.yml`](.github/workflows/android.yml) builds a debug APK and runs the
+unit tests on every push, so no local JDK or Android SDK is required. Grab the APK from the
+**Artifacts** section of a run, or:
+
+```bash
+gh run download --name medinfo-debug-apk
+```
+
+You can also start a build from the Actions tab without pushing, via **Run workflow**.
+
+## Live demo
+
+The `deploy` job publishes each build to [Appetize](https://appetize.io), which runs the APK in an
+emulator in the browser. It skips itself silently until you configure it:
+
+1. Sign up at [appetize.io](https://appetize.io) and copy your API token from the account settings.
+2. In this repository, go to **Settings → Secrets and variables → Actions → Secrets** and add a
+   secret named `APPETIZE_API_TOKEN`.
+3. Push, or re-run the workflow. The run summary prints the demo URL.
+4. The first deploy creates a new app. Copy the `publicKey` from the run summary into a repository
+   **variable** (same page, *Variables* tab) named `APPETIZE_PUBLIC_KEY` so every later build
+   updates that same app instead of minting a new link each time.
+
+The free tier allows 100 minutes of session time per month with a 3-minute cap per session, which
+is enough for demos but not for sustained use. Uploading does not consume session minutes.
+
 ## Architecture
 
 Layered, unidirectional. Dependencies point inwards — `ui` knows about `domain`, `data` knows
